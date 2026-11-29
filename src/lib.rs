@@ -103,9 +103,11 @@ pub fn run(args: &Args) -> anyhow::Result<()> {
 
     // create any directories for the output
     let path = std::path::Path::new(&args.arg_dest);
-    let prefix = path.parent().unwrap();
-    if !prefix.exists() {
-        std::fs::create_dir_all(prefix).unwrap();
+    if let Some(prefix) = path.parent() {
+        if !prefix.as_os_str().is_empty() && !prefix.exists() {
+            std::fs::create_dir_all(prefix)
+                .context(format!("Error creating output directory {}", prefix.display()))?;
+        }
     }
 
     info!("Saving output to {}", args.arg_dest);

@@ -36,8 +36,8 @@ impl Aabb {
 
     /// Returns whether the ray will intersect the bounding box.
     pub fn hit(&self, r: &Ray, t: f32) -> bool {
-        let tx1 = (self.box_min.x - r.orig.y) * r.invdir.y;
-        let tx2 = (self.box_max.x - r.orig.y) * r.invdir.y;
+        let tx1 = (self.box_min.x - r.orig.x) * r.invdir.x;
+        let tx2 = (self.box_max.x - r.orig.x) * r.invdir.x;
 
         let mut tmin = min!(tx1, tx2);
         let mut tmax = max!(tx1, tx2);
@@ -108,5 +108,11 @@ mod tests {
         assert!(b1.hit(&r, f32::INFINITY));
         let r = Ray::new(Point3::new(0.0, 0.0, 0.0), Vec3::new(10.0, 10.0, -1.0));
         assert!(!b1.hit(&r, f32::INFINITY));
+
+        let r = Ray::new(Point3::new(10.0, 0.0, 0.0), Vec3::new(0.0, 0.0, -1.0));
+        assert!(!b1.hit(&r, f32::INFINITY));
+        let offset_box = Aabb::new(Point3::new(5.0, -1.0, -4.0), Point3::new(7.0, 1.0, -3.0));
+        let r = Ray::new(Point3::new(0.0, 0.0, 0.0), Vec3::new(2.0, 0.0, -1.0));
+        assert!(offset_box.hit(&r, f32::INFINITY));
     }
 }
